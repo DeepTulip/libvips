@@ -74,6 +74,7 @@
 #include <string.h>
 
 #include <vips/vips.h>
+#include <vips/format_shorthand.h>
 #include <vips/internal.h>
 
 #include "pforeign.h"
@@ -131,7 +132,6 @@ vips_foreign_save_tiff_dispose(GObject *gobject)
 	G_OBJECT_CLASS(vips_foreign_save_tiff_parent_class)->dispose(gobject);
 }
 
-#define UC VIPS_FORMAT_UCHAR
 
 /* Type promotion for jpeg-in-tiff save ... just always go to uchar.
  */

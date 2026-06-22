@@ -183,6 +183,7 @@
 #include <errno.h>
 
 #include <vips/vips.h>
+#include <vips/format_shorthand.h>
 #include <vips/internal.h>
 
 #include "pforeign.h"
@@ -2013,7 +2014,6 @@ pyramid_strip(VipsRegion *region, VipsRect *area, void *a)
 	return 0;
 }
 
-#define UC VIPS_FORMAT_UCHAR
 
 /* We force all types to uchar for save.
  */
@@ -2400,18 +2400,6 @@ vips_foreign_save_dz_build(VipsObject *object)
 	return 0;
 }
 
-/* Save a bit of typing.
- */
-#define UC VIPS_FORMAT_UCHAR
-#define C VIPS_FORMAT_CHAR
-#define US VIPS_FORMAT_USHORT
-#define S VIPS_FORMAT_SHORT
-#define UI VIPS_FORMAT_UINT
-#define I VIPS_FORMAT_INT
-#define F VIPS_FORMAT_FLOAT
-#define X VIPS_FORMAT_COMPLEX
-#define D VIPS_FORMAT_DOUBLE
-#define DX VIPS_FORMAT_DPCOMPLEX
 
 static VipsBandFormat bandfmt_dz[10] = {
 	/* Band format:  UC  C  US  S  UI  I  F  X  D  DX */

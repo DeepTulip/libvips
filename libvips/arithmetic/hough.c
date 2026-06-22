@@ -39,6 +39,7 @@
 #include <string.h>
 
 #include <vips/vips.h>
+#include <vips/format_shorthand.h>
 
 #include "statistic.h"
 #include "hough.h"
@@ -147,7 +148,6 @@ vips_hough_scan(VipsStatistic *statistic,
 	return 0;
 }
 
-#define UC VIPS_FORMAT_UCHAR
 
 /* Input image is cast to this format.
  */

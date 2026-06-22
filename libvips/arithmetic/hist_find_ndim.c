@@ -49,6 +49,7 @@
 #include <string.h>
 
 #include <vips/vips.h>
+#include <vips/format_shorthand.h>
 
 #include "statistic.h"
 
@@ -277,11 +278,6 @@ vips_hist_find_ndim_scan(VipsStatistic *statistic, void *seq,
 	return 0;
 }
 
-/* Save a bit of typing.
- */
-#define UC VIPS_FORMAT_UCHAR
-#define US VIPS_FORMAT_USHORT
-#define UI VIPS_FORMAT_UINT
 
 /* Type mapping: go to uchar or ushort.
  */

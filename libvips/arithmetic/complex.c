@@ -66,6 +66,7 @@
 #include <math.h>
 
 #include <vips/vips.h>
+#include <vips/format_shorthand.h>
 
 #include "unary.h"
 #include "binary.h"
@@ -218,18 +219,6 @@ vips_complex_buffer(VipsArithmetic *arithmetic,
 	}
 }
 
-/* Save a bit of typing.
- */
-#define UC VIPS_FORMAT_UCHAR
-#define C VIPS_FORMAT_CHAR
-#define US VIPS_FORMAT_USHORT
-#define S VIPS_FORMAT_SHORT
-#define UI VIPS_FORMAT_UINT
-#define I VIPS_FORMAT_INT
-#define F VIPS_FORMAT_FLOAT
-#define X VIPS_FORMAT_COMPLEX
-#define D VIPS_FORMAT_DOUBLE
-#define DX VIPS_FORMAT_DPCOMPLEX
 
 static const VipsBandFormat vips_complex_format_table[10] = {
 	/* Band format:  UC C  US S  UI I  F  X  D   DX */
@@ -498,18 +487,6 @@ vips_complex2_buffer(VipsArithmetic *arithmetic,
 	}
 }
 
-/* Save a bit of typing.
- */
-#define UC VIPS_FORMAT_UCHAR
-#define C VIPS_FORMAT_CHAR
-#define US VIPS_FORMAT_USHORT
-#define S VIPS_FORMAT_SHORT
-#define UI VIPS_FORMAT_UINT
-#define I VIPS_FORMAT_INT
-#define F VIPS_FORMAT_FLOAT
-#define X VIPS_FORMAT_COMPLEX
-#define D VIPS_FORMAT_DOUBLE
-#define DX VIPS_FORMAT_DPCOMPLEX
 
 static const VipsBandFormat vips_complex2_format_table[10] = {
 	/* Band format:  UC C  US S  UI I  F  X  D   DX */
@@ -730,18 +707,6 @@ vips_complexget_buffer(VipsArithmetic *arithmetic,
 	}
 }
 
-/* Save a bit of typing.
- */
-#define UC VIPS_FORMAT_UCHAR
-#define C VIPS_FORMAT_CHAR
-#define US VIPS_FORMAT_USHORT
-#define S VIPS_FORMAT_SHORT
-#define UI VIPS_FORMAT_UINT
-#define I VIPS_FORMAT_INT
-#define F VIPS_FORMAT_FLOAT
-#define X VIPS_FORMAT_COMPLEX
-#define D VIPS_FORMAT_DOUBLE
-#define DX VIPS_FORMAT_DPCOMPLEX
 
 static const VipsBandFormat vips_complexget_format_table[10] = {
 	/* Band format:  UC  C  US  S  UI  I  F  X  D  DX */
@@ -946,18 +911,6 @@ vips_complexform_buffer(VipsArithmetic *arithmetic,
 	}
 }
 
-/* Save a bit of typing.
- */
-#define UC VIPS_FORMAT_UCHAR
-#define C VIPS_FORMAT_CHAR
-#define US VIPS_FORMAT_USHORT
-#define S VIPS_FORMAT_SHORT
-#define UI VIPS_FORMAT_UINT
-#define I VIPS_FORMAT_INT
-#define F VIPS_FORMAT_FLOAT
-#define X VIPS_FORMAT_COMPLEX
-#define D VIPS_FORMAT_DOUBLE
-#define DX VIPS_FORMAT_DPCOMPLEX
 
 /* Type promotion for form complex. Sign and value preserving. Make sure
  * these match the case statement in complexform_buffer() above.

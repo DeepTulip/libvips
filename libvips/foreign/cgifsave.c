@@ -48,6 +48,7 @@
 #include <string.h>
 
 #include <vips/vips.h>
+#include <vips/format_shorthand.h>
 #include <vips/internal.h>
 
 #include "pforeign.h"
@@ -867,7 +868,6 @@ vips_foreign_save_cgif_build(VipsObject *object)
 
 static const char *vips__save_cgif_suffs[] = { ".gif", NULL };
 
-#define UC VIPS_FORMAT_UCHAR
 
 /* Type promotion for save ... just always go to uchar.
  */

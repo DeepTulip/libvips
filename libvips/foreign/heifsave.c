@@ -64,6 +64,7 @@
 #include <string.h>
 
 #include <vips/vips.h>
+#include <vips/format_shorthand.h>
 #include <vips/internal.h>
 
 #include "pforeign.h"
@@ -798,8 +799,6 @@ vips_foreign_save_heif_build(VipsObject *object)
 	return 0;
 }
 
-#define UC VIPS_FORMAT_UCHAR
-#define US VIPS_FORMAT_USHORT
 
 /* Except for 8-bit inputs, we send everything else to 16. We decide on 8-bit
  * vs. 12 bit save based on Type in_build(), see above.

@@ -76,6 +76,7 @@
 #include <math.h>
 
 #include <vips/vips.h>
+#include <vips/format_shorthand.h>
 
 #include "binary.h"
 
@@ -179,18 +180,7 @@ vips_divide_buffer(VipsArithmetic *arithmetic,
 	}
 }
 
-/* Save a bit of typing.
- */
-#define UC VIPS_FORMAT_UCHAR
-#define C VIPS_FORMAT_CHAR
-#define US VIPS_FORMAT_USHORT
-#define S VIPS_FORMAT_SHORT
-#define UI VIPS_FORMAT_UINT
-#define I VIPS_FORMAT_INT
-#define F VIPS_FORMAT_FLOAT
-#define X VIPS_FORMAT_COMPLEX
-#define D VIPS_FORMAT_DOUBLE
-#define DX VIPS_FORMAT_DPCOMPLEX
+
 
 /* Type promotion for division. Sign and value preserving. Make sure
  * these match the case statement in divide_buffer() above.
