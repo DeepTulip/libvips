@@ -51,8 +51,10 @@
 #include <vips/vips.h>
 #include <vips/buf.h>
 #include <vips/internal.h>
+#include <vips/format_shorthand.h>
 
 #include "pforeign.h"
+#include "foreign_boilerplate.h"
 
 #ifdef HAVE_JPEG
 
@@ -122,8 +124,6 @@ vips_foreign_save_jpeg_dispose(GObject *gobject)
 
 	G_OBJECT_CLASS(vips_foreign_save_jpeg_parent_class)->dispose(gobject);
 }
-
-#define UC VIPS_FORMAT_UCHAR
 
 /* Type promotion for save ... just always go to uchar.
  */
@@ -289,172 +289,9 @@ vips_foreign_save_jpeg_init(VipsForeignSaveJpeg *jpeg)
 	jpeg->subsample_mode = VIPS_FOREIGN_SUBSAMPLE_AUTO;
 }
 
-typedef struct _VipsForeignSaveJpegTarget {
-	VipsForeignSaveJpeg parent_object;
-
-	VipsTarget *target;
-
-} VipsForeignSaveJpegTarget;
-
-typedef VipsForeignSaveJpegClass VipsForeignSaveJpegTargetClass;
-
-G_DEFINE_TYPE(VipsForeignSaveJpegTarget, vips_foreign_save_jpeg_target,
-	vips_foreign_save_jpeg_get_type());
-
-static int
-vips_foreign_save_jpeg_target_build(VipsObject *object)
-{
-	VipsForeignSaveJpeg *jpeg = (VipsForeignSaveJpeg *) object;
-	VipsForeignSaveJpegTarget *target = (VipsForeignSaveJpegTarget *) object;
-
-	if (target->target) {
-		jpeg->target = target->target;
-		g_object_ref(jpeg->target);
-	}
-
-	return VIPS_OBJECT_CLASS(vips_foreign_save_jpeg_target_parent_class)
-		->build(object);
-}
-
-static void
-vips_foreign_save_jpeg_target_class_init(
-	VipsForeignSaveJpegTargetClass *class)
-{
-	GObjectClass *gobject_class = G_OBJECT_CLASS(class);
-	VipsObjectClass *object_class = (VipsObjectClass *) class;
-
-	gobject_class->set_property = vips_object_set_property;
-	gobject_class->get_property = vips_object_get_property;
-
-	object_class->nickname = "jpegsave_target";
-	object_class->build = vips_foreign_save_jpeg_target_build;
-
-	VIPS_ARG_OBJECT(class, "target", 1,
-		_("Target"),
-		_("Target to save to"),
-		VIPS_ARGUMENT_REQUIRED_INPUT,
-		G_STRUCT_OFFSET(VipsForeignSaveJpegTarget, target),
-		VIPS_TYPE_TARGET);
-}
-
-static void
-vips_foreign_save_jpeg_target_init(VipsForeignSaveJpegTarget *target)
-{
-}
-
-typedef struct _VipsForeignSaveJpegFile {
-	VipsForeignSaveJpeg parent_object;
-
-	/* Filename for save.
-	 */
-	char *filename;
-
-} VipsForeignSaveJpegFile;
-
-typedef VipsForeignSaveJpegClass VipsForeignSaveJpegFileClass;
-
-G_DEFINE_TYPE(VipsForeignSaveJpegFile, vips_foreign_save_jpeg_file,
-	vips_foreign_save_jpeg_get_type());
-
-static int
-vips_foreign_save_jpeg_file_build(VipsObject *object)
-{
-	VipsForeignSaveJpeg *jpeg = (VipsForeignSaveJpeg *) object;
-	VipsForeignSaveJpegFile *file = (VipsForeignSaveJpegFile *) object;
-
-	if (file->filename &&
-		!(jpeg->target = vips_target_new_to_file(file->filename)))
-		return -1;
-
-	return VIPS_OBJECT_CLASS(vips_foreign_save_jpeg_file_parent_class)
-		->build(object);
-}
-
-static void
-vips_foreign_save_jpeg_file_class_init(VipsForeignSaveJpegFileClass *class)
-{
-	GObjectClass *gobject_class = G_OBJECT_CLASS(class);
-	VipsObjectClass *object_class = (VipsObjectClass *) class;
-
-	gobject_class->set_property = vips_object_set_property;
-	gobject_class->get_property = vips_object_get_property;
-
-	object_class->nickname = "jpegsave";
-	object_class->build = vips_foreign_save_jpeg_file_build;
-
-	VIPS_ARG_STRING(class, "filename", 1,
-		_("Filename"),
-		_("Filename to save to"),
-		VIPS_ARGUMENT_REQUIRED_INPUT,
-		G_STRUCT_OFFSET(VipsForeignSaveJpegFile, filename),
-		NULL);
-}
-
-static void
-vips_foreign_save_jpeg_file_init(VipsForeignSaveJpegFile *file)
-{
-}
-
-typedef struct _VipsForeignSaveJpegBuffer {
-	VipsForeignSaveJpeg parent_object;
-
-	/* Save to a buffer.
-	 */
-	VipsArea *buf;
-
-} VipsForeignSaveJpegBuffer;
-
-typedef VipsForeignSaveJpegClass VipsForeignSaveJpegBufferClass;
-
-G_DEFINE_TYPE(VipsForeignSaveJpegBuffer, vips_foreign_save_jpeg_buffer,
-	vips_foreign_save_jpeg_get_type());
-
-static int
-vips_foreign_save_jpeg_buffer_build(VipsObject *object)
-{
-	VipsForeignSaveJpeg *jpeg = (VipsForeignSaveJpeg *) object;
-	VipsForeignSaveJpegBuffer *buffer = (VipsForeignSaveJpegBuffer *) object;
-
-	if (!(jpeg->target = vips_target_new_to_memory()))
-		return -1;
-
-	if (VIPS_OBJECT_CLASS(vips_foreign_save_jpeg_buffer_parent_class)
-			->build(object))
-		return -1;
-
-	VipsBlob *blob;
-	g_object_get(jpeg->target, "blob", &blob, NULL);
-	g_object_set(buffer, "buffer", blob, NULL);
-	vips_area_unref(VIPS_AREA(blob));
-
-	return 0;
-}
-
-static void
-vips_foreign_save_jpeg_buffer_class_init(
-	VipsForeignSaveJpegBufferClass *class)
-{
-	GObjectClass *gobject_class = G_OBJECT_CLASS(class);
-	VipsObjectClass *object_class = (VipsObjectClass *) class;
-
-	gobject_class->set_property = vips_object_set_property;
-	gobject_class->get_property = vips_object_get_property;
-
-	object_class->nickname = "jpegsave_buffer";
-	object_class->build = vips_foreign_save_jpeg_buffer_build;
-
-	VIPS_ARG_BOXED(class, "buffer", 1,
-		_("Buffer"),
-		_("Buffer to save to"),
-		VIPS_ARGUMENT_REQUIRED_OUTPUT,
-		G_STRUCT_OFFSET(VipsForeignSaveJpegBuffer, buf),
-		VIPS_TYPE_BLOB);
-}
-
-static void
-vips_foreign_save_jpeg_buffer_init(VipsForeignSaveJpegBuffer *file)
-{
-}
+VIPS_FOREIGN_SAVE_TARGET_BOILERPLATE(Jpeg, jpeg, jpeg);
+VIPS_FOREIGN_SAVE_FILE_BOILERPLATE(Jpeg, jpeg, jpeg);
+VIPS_FOREIGN_SAVE_BUFFER_BOILERPLATE(Jpeg, jpeg, jpeg);
 
 typedef struct _VipsForeignSaveJpegMime {
 	VipsForeignSaveJpeg parent_object;

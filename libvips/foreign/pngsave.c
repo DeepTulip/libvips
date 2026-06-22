@@ -54,8 +54,10 @@
 #include <string.h>
 
 #include <vips/vips.h>
+#include <vips/format_shorthand.h>
 
 #include "pforeign.h"
+#include "foreign_boilerplate.h"
 
 #ifdef HAVE_PNG
 
@@ -178,19 +180,6 @@ vips_foreign_save_png_build(VipsObject *object)
 	return 0;
 }
 
-/* Save a bit of typing.
- */
-#define UC VIPS_FORMAT_UCHAR
-#define C VIPS_FORMAT_CHAR
-#define US VIPS_FORMAT_USHORT
-#define S VIPS_FORMAT_SHORT
-#define UI VIPS_FORMAT_UINT
-#define I VIPS_FORMAT_INT
-#define F VIPS_FORMAT_FLOAT
-#define X VIPS_FORMAT_COMPLEX
-#define D VIPS_FORMAT_DOUBLE
-#define DX VIPS_FORMAT_DPCOMPLEX
-
 /* Except for 8-bit inputs, we send everything else to 16. We decide on png8
  * vs. png16 based on Type in_build(), see above.
  */
@@ -298,167 +287,9 @@ vips_foreign_save_png_init(VipsForeignSavePng *png)
 	png->effort = 7;
 }
 
-typedef struct _VipsForeignSavePngTarget {
-	VipsForeignSavePng parent_object;
-
-	VipsTarget *target;
-} VipsForeignSavePngTarget;
-
-typedef VipsForeignSavePngClass VipsForeignSavePngTargetClass;
-
-G_DEFINE_TYPE(VipsForeignSavePngTarget, vips_foreign_save_png_target,
-	vips_foreign_save_png_get_type());
-
-static int
-vips_foreign_save_png_target_build(VipsObject *object)
-{
-	VipsForeignSavePng *png = (VipsForeignSavePng *) object;
-	VipsForeignSavePngTarget *target = (VipsForeignSavePngTarget *) object;
-
-	if (target->target) {
-		png->target = target->target;
-		g_object_ref(png->target);
-	}
-
-	return VIPS_OBJECT_CLASS(vips_foreign_save_png_target_parent_class)
-		->build(object);
-}
-
-static void
-vips_foreign_save_png_target_class_init(VipsForeignSavePngTargetClass *class)
-{
-	GObjectClass *gobject_class = G_OBJECT_CLASS(class);
-	VipsObjectClass *object_class = (VipsObjectClass *) class;
-
-	gobject_class->set_property = vips_object_set_property;
-	gobject_class->get_property = vips_object_get_property;
-
-	object_class->nickname = "pngsave_target";
-	object_class->description = _("save image to target as PNG");
-	object_class->build = vips_foreign_save_png_target_build;
-
-	VIPS_ARG_OBJECT(class, "target", 1,
-		_("Target"),
-		_("Target to save to"),
-		VIPS_ARGUMENT_REQUIRED_INPUT,
-		G_STRUCT_OFFSET(VipsForeignSavePngTarget, target),
-		VIPS_TYPE_TARGET);
-}
-
-static void
-vips_foreign_save_png_target_init(VipsForeignSavePngTarget *target)
-{
-}
-
-typedef struct _VipsForeignSavePngFile {
-	VipsForeignSavePng parent_object;
-
-	char *filename;
-} VipsForeignSavePngFile;
-
-typedef VipsForeignSavePngClass VipsForeignSavePngFileClass;
-
-G_DEFINE_TYPE(VipsForeignSavePngFile, vips_foreign_save_png_file,
-	vips_foreign_save_png_get_type());
-
-static int
-vips_foreign_save_png_file_build(VipsObject *object)
-{
-	VipsForeignSavePng *png = (VipsForeignSavePng *) object;
-	VipsForeignSavePngFile *file = (VipsForeignSavePngFile *) object;
-
-	if (file->filename &&
-		!(png->target = vips_target_new_to_file(file->filename)))
-		return -1;
-
-	return VIPS_OBJECT_CLASS(vips_foreign_save_png_file_parent_class)->
-		build(object);
-}
-
-static void
-vips_foreign_save_png_file_class_init(VipsForeignSavePngFileClass *class)
-{
-	GObjectClass *gobject_class = G_OBJECT_CLASS(class);
-	VipsObjectClass *object_class = (VipsObjectClass *) class;
-
-	gobject_class->set_property = vips_object_set_property;
-	gobject_class->get_property = vips_object_get_property;
-
-	object_class->nickname = "pngsave";
-	object_class->description = _("save image to file as png");
-	object_class->build = vips_foreign_save_png_file_build;
-
-	VIPS_ARG_STRING(class, "filename", 1,
-		_("Filename"),
-		_("Filename to save to"),
-		VIPS_ARGUMENT_REQUIRED_INPUT,
-		G_STRUCT_OFFSET(VipsForeignSavePngFile, filename),
-		NULL);
-}
-
-static void
-vips_foreign_save_png_file_init(VipsForeignSavePngFile *file)
-{
-}
-
-typedef struct _VipsForeignSavePngBuffer {
-	VipsForeignSavePng parent_object;
-
-	VipsArea *buf;
-} VipsForeignSavePngBuffer;
-
-typedef VipsForeignSavePngClass VipsForeignSavePngBufferClass;
-
-G_DEFINE_TYPE(VipsForeignSavePngBuffer, vips_foreign_save_png_buffer,
-	vips_foreign_save_png_get_type());
-
-static int
-vips_foreign_save_png_buffer_build(VipsObject *object)
-{
-	VipsForeignSavePng *png = (VipsForeignSavePng *) object;
-	VipsForeignSavePngBuffer *buffer = (VipsForeignSavePngBuffer *) object;
-
-	VipsBlob *blob;
-
-	if (!(png->target = vips_target_new_to_memory()))
-		return -1;
-
-	if (VIPS_OBJECT_CLASS(vips_foreign_save_png_buffer_parent_class)
-			->build(object))
-		return -1;
-
-	g_object_get(png->target, "blob", &blob, NULL);
-	g_object_set(buffer, "buffer", blob, NULL);
-	vips_area_unref(VIPS_AREA(blob));
-
-	return 0;
-}
-
-static void
-vips_foreign_save_png_buffer_class_init(VipsForeignSavePngBufferClass *class)
-{
-	GObjectClass *gobject_class = G_OBJECT_CLASS(class);
-	VipsObjectClass *object_class = (VipsObjectClass *) class;
-
-	gobject_class->set_property = vips_object_set_property;
-	gobject_class->get_property = vips_object_get_property;
-
-	object_class->nickname = "pngsave_buffer";
-	object_class->description = _("save image to buffer as png");
-	object_class->build = vips_foreign_save_png_buffer_build;
-
-	VIPS_ARG_BOXED(class, "buffer", 1,
-		_("Buffer"),
-		_("Buffer to save to"),
-		VIPS_ARGUMENT_REQUIRED_OUTPUT,
-		G_STRUCT_OFFSET(VipsForeignSavePngBuffer, buf),
-		VIPS_TYPE_BLOB);
-}
-
-static void
-vips_foreign_save_png_buffer_init(VipsForeignSavePngBuffer *buffer)
-{
-}
+VIPS_FOREIGN_SAVE_TARGET_BOILERPLATE(Png, png, png);
+VIPS_FOREIGN_SAVE_FILE_BOILERPLATE(Png, png, png);
+VIPS_FOREIGN_SAVE_BUFFER_BOILERPLATE(Png, png, png);
 
 #endif /*HAVE_PNG*/
 

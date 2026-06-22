@@ -52,6 +52,7 @@
 #include <string.h>
 
 #include <vips/vips.h>
+#include <vips/format_shorthand.h>
 #include <vips/internal.h>
 
 #include <jxl/encode.h>
@@ -1306,11 +1307,6 @@ vips_foreign_save_jxl_build(VipsObject *object)
 	return result;
 }
 
-/* Save a bit of typing.
- */
-#define UC VIPS_FORMAT_UCHAR
-#define US VIPS_FORMAT_USHORT
-#define F VIPS_FORMAT_FLOAT
 
 /* Type promotion for save ... unsigned ints + float + double.
  */

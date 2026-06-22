@@ -75,8 +75,10 @@
 
 #include <vips/vips.h>
 #include <vips/internal.h>
+#include <vips/format_shorthand.h>
 
 #include "pforeign.h"
+#include "foreign_boilerplate.h"
 
 #ifdef HAVE_LIBWEBP
 
@@ -799,8 +801,6 @@ vips_foreign_save_webp_build(VipsObject *object)
 
 static const char *vips__save_webp_suffs[] = { ".webp", NULL };
 
-#define UC VIPS_FORMAT_UCHAR
-
 /* Type promotion for save ... just always go to uchar.
  */
 static VipsBandFormat bandfmt_webp[10] = {
@@ -958,163 +958,9 @@ vips_foreign_save_webp_init(VipsForeignSaveWebp *webp)
 	webp->kmax = INT_MAX;
 }
 
-typedef struct _VipsForeignSaveWebpTarget {
-	VipsForeignSaveWebp parent_object;
-
-	VipsTarget *target;
-} VipsForeignSaveWebpTarget;
-
-typedef VipsForeignSaveWebpClass VipsForeignSaveWebpTargetClass;
-
-G_DEFINE_TYPE(VipsForeignSaveWebpTarget, vips_foreign_save_webp_target,
-	vips_foreign_save_webp_get_type());
-
-static int
-vips_foreign_save_webp_target_build(VipsObject *object)
-{
-	VipsForeignSaveWebp *webp = (VipsForeignSaveWebp *) object;
-	VipsForeignSaveWebpTarget *target = (VipsForeignSaveWebpTarget *) object;
-
-	if (target->target) {
-		webp->target = target->target;
-		g_object_ref(webp->target);
-	}
-
-	return VIPS_OBJECT_CLASS(vips_foreign_save_webp_target_parent_class)
-		->build(object);
-}
-
-static void
-vips_foreign_save_webp_target_class_init(
-	VipsForeignSaveWebpTargetClass *class)
-{
-	GObjectClass *gobject_class = G_OBJECT_CLASS(class);
-	VipsObjectClass *object_class = (VipsObjectClass *) class;
-
-	gobject_class->set_property = vips_object_set_property;
-	gobject_class->get_property = vips_object_get_property;
-
-	object_class->nickname = "webpsave_target";
-	object_class->build = vips_foreign_save_webp_target_build;
-
-	VIPS_ARG_OBJECT(class, "target", 1,
-		_("Target"),
-		_("Target to save to"),
-		VIPS_ARGUMENT_REQUIRED_INPUT,
-		G_STRUCT_OFFSET(VipsForeignSaveWebpTarget, target),
-		VIPS_TYPE_TARGET);
-}
-
-static void
-vips_foreign_save_webp_target_init(VipsForeignSaveWebpTarget *target)
-{
-}
-
-typedef struct _VipsForeignSaveWebpFile {
-	VipsForeignSaveWebp parent_object;
-	char *filename;
-} VipsForeignSaveWebpFile;
-
-typedef VipsForeignSaveWebpClass VipsForeignSaveWebpFileClass;
-
-G_DEFINE_TYPE(VipsForeignSaveWebpFile, vips_foreign_save_webp_file,
-	vips_foreign_save_webp_get_type());
-
-static int
-vips_foreign_save_webp_file_build(VipsObject *object)
-{
-	VipsForeignSaveWebp *webp = (VipsForeignSaveWebp *) object;
-	VipsForeignSaveWebpFile *file = (VipsForeignSaveWebpFile *) object;
-
-	if (file->filename &&
-		!(webp->target = vips_target_new_to_file(file->filename)))
-		return -1;
-
-	return VIPS_OBJECT_CLASS(vips_foreign_save_webp_file_parent_class)
-		->build(object);
-}
-
-static void
-vips_foreign_save_webp_file_class_init(VipsForeignSaveWebpFileClass *class)
-{
-	GObjectClass *gobject_class = G_OBJECT_CLASS(class);
-	VipsObjectClass *object_class = (VipsObjectClass *) class;
-
-	gobject_class->set_property = vips_object_set_property;
-	gobject_class->get_property = vips_object_get_property;
-
-	object_class->nickname = "webpsave";
-	object_class->build = vips_foreign_save_webp_file_build;
-
-	VIPS_ARG_STRING(class, "filename", 1,
-		_("Filename"),
-		_("Filename to save to"),
-		VIPS_ARGUMENT_REQUIRED_INPUT,
-		G_STRUCT_OFFSET(VipsForeignSaveWebpFile, filename),
-		NULL);
-}
-
-static void
-vips_foreign_save_webp_file_init(VipsForeignSaveWebpFile *file)
-{
-}
-
-typedef struct _VipsForeignSaveWebpBuffer {
-	VipsForeignSaveWebp parent_object;
-	VipsArea *buf;
-} VipsForeignSaveWebpBuffer;
-
-typedef VipsForeignSaveWebpClass VipsForeignSaveWebpBufferClass;
-
-G_DEFINE_TYPE(VipsForeignSaveWebpBuffer, vips_foreign_save_webp_buffer,
-	vips_foreign_save_webp_get_type());
-
-static int
-vips_foreign_save_webp_buffer_build(VipsObject *object)
-{
-	VipsForeignSaveWebp *webp = (VipsForeignSaveWebp *) object;
-	VipsForeignSaveWebpBuffer *buffer = (VipsForeignSaveWebpBuffer *) object;
-
-	if (!(webp->target = vips_target_new_to_memory()))
-		return -1;
-
-	if (VIPS_OBJECT_CLASS(vips_foreign_save_webp_buffer_parent_class)
-			->build(object))
-		return -1;
-
-	VipsBlob *blob;
-	g_object_get(webp->target, "blob", &blob, NULL);
-	g_object_set(buffer, "buffer", blob, NULL);
-	vips_area_unref(VIPS_AREA(blob));
-
-	return 0;
-}
-
-static void
-vips_foreign_save_webp_buffer_class_init(
-	VipsForeignSaveWebpBufferClass *class)
-{
-	GObjectClass *gobject_class = G_OBJECT_CLASS(class);
-	VipsObjectClass *object_class = (VipsObjectClass *) class;
-
-	gobject_class->set_property = vips_object_set_property;
-	gobject_class->get_property = vips_object_get_property;
-
-	object_class->nickname = "webpsave_buffer";
-	object_class->build = vips_foreign_save_webp_buffer_build;
-
-	VIPS_ARG_BOXED(class, "buffer", 1,
-		_("Buffer"),
-		_("Buffer to save to"),
-		VIPS_ARGUMENT_REQUIRED_OUTPUT,
-		G_STRUCT_OFFSET(VipsForeignSaveWebpBuffer, buf),
-		VIPS_TYPE_BLOB);
-}
-
-static void
-vips_foreign_save_webp_buffer_init(VipsForeignSaveWebpBuffer *buffer)
-{
-}
+VIPS_FOREIGN_SAVE_TARGET_BOILERPLATE(Webp, webp, webp);
+VIPS_FOREIGN_SAVE_FILE_BOILERPLATE(Webp, webp, webp);
+VIPS_FOREIGN_SAVE_BUFFER_BOILERPLATE(Webp, webp, webp);
 
 typedef struct _VipsForeignSaveWebpMime {
 	VipsForeignSaveWebp parent_object;

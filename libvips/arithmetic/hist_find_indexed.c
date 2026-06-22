@@ -47,6 +47,7 @@
 #include <string.h>
 
 #include <vips/vips.h>
+#include <vips/format_shorthand.h>
 
 #include "statistic.h"
 
@@ -123,10 +124,6 @@ histogram_new(VipsHistFindIndexed *indexed)
 	return hist;
 }
 
-/* Save a bit of typing.
- */
-#define UC VIPS_FORMAT_UCHAR
-#define US VIPS_FORMAT_USHORT
 
 /* Type mapping: go to uchar or ushort.
  */

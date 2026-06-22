@@ -55,6 +55,7 @@
 #include <string.h>
 
 #include <vips/vips.h>
+#include <vips/format_shorthand.h>
 
 #ifdef ENABLE_MAGICKSAVE
 
@@ -434,13 +435,6 @@ static const char *vips__save_magick_suffs[] = { NULL };
 static const char *vips__save_magick_bmp_suffs[] = { ".bmp", NULL };
 static const char *vips__save_magick_gif_suffs[] = { ".gif", NULL };
 
-/* Save a bit of typing.
- */
-#define UC VIPS_FORMAT_UCHAR
-#define US VIPS_FORMAT_USHORT
-#define UI VIPS_FORMAT_UINT
-#define F VIPS_FORMAT_FLOAT
-#define D VIPS_FORMAT_DOUBLE
 
 static VipsBandFormat bandfmt_magick[10] = {
 	/* Band format:  UC  C   US  S   UI  I   F  X  D  DX */

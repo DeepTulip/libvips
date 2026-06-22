@@ -72,6 +72,7 @@
 #include <string.h>
 
 #include <vips/vips.h>
+#include <vips/format_shorthand.h>
 
 typedef struct _VipsMaplut {
 	VipsOperation parent_instance;
@@ -543,11 +544,6 @@ vips_maplut_stop(void *vseq, void *a, void *b)
 	return 0;
 }
 
-/* Save a bit of typing.
- */
-#define UC VIPS_FORMAT_UCHAR
-#define US VIPS_FORMAT_USHORT
-#define UI VIPS_FORMAT_UINT
 
 /* Type mapping: go to uchar / ushort / uint to make an index.
  */
